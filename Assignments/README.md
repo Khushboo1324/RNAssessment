@@ -31,3 +31,10 @@ The catalogue uses temporary HTTPS raster placeholders. If a device cannot reach
 ## Local verification
 
 Each tag from assignment-1 to assignment-10 passed TypeScript compilation. The database scripts ran in a temporary PostgreSQL-compatible PGlite instance. The resulting catalogue had five categories and fifteen products, with three products in each category. Both anon and authenticated roles could read the catalogue. An anon price update and an authenticated delete were denied. This run used an isolated database and did not exercise Supabase Data API or Postman.
+
+## Live catalogue screenshots
+
+Captured in Expo Web using the seeded Supabase catalogue.
+
+- [Home and live categories](screenshots/campusstore-home.jpg)
+- [Lecture Stationery product grid](screenshots/campusstore-products.jpg)

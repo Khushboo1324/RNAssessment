@@ -60,3 +60,10 @@ Join our community of developers creating universal apps.
 CartProvider at the root owns the session's cart. Products retain their packaging description, while each cart entry tracks its selected pack count. The provider derives the unit count and subtotal with reduce on each render. The category bar and cart screen both read that provider, so navigation between categories and the cart preserves the same quantities. The floating bar sits below the scroll viewport within the bottom safe area, so it remains visible without covering the last product.
 
 To verify with a configured catalogue, add two units of one product and one of another. Open View Cart and check the unit count, line subtotals and total, then navigate back and check both quantities. Decrement until empty and confirm that the bar disappears. Open /cart directly with a fresh session to verify Start Shopping. Reloading resets the in-memory cart.
+
+## Live cart screenshots
+
+Captured in Expo Web after adding a ₹65 Grid Notebook and ₹45 Blue Gel Pens from the live Supabase catalogue. The floating bar and cart both show 2 items and ₹110.00.
+
+- [Floating View Cart bar](screenshots/floating-cart.jpg)
+- [Populated cart](screenshots/populated-cart.jpg)
