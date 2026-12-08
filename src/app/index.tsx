@@ -1,8 +1,12 @@
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import CategoryCard from '@/components/CategoryCard';
+import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const [searchQuery, setSearchQuery] = useState('');
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -20,10 +24,28 @@ export default function HomeScreen() {
             placeholder="Search stationery, snacks and study gear"
             placeholderTextColor="#5F5678"
             accessibilityLabel="Search products"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
           />
+          {searchQuery.length > 0 && (
+            <Pressable accessibilityRole="button" onPress={() => setSearchQuery('')} style={styles.clear}>
+              <Text style={styles.action}>Clear</Text>
+            </Pressable>
+          )}
         </View>
+        {searchQuery.trim().length > 0 && <Text style={styles.body}>Searching for: {searchQuery.trim()}</Text>}
         <Text style={styles.title}>Shop by Category</Text>
         <Text style={styles.body}>Find everyday supplies for classes and hostel life.</Text>
+        <View style={styles.grid}>
+          {categories.map((category) => (
+            <View key={category.id} style={styles.cell}>
+              <CategoryCard category={category} onPress={() => {
+                if (Platform.OS === 'web') window.alert(category.name);
+                else Alert.alert(category.name);
+              }} />
+            </View>
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
