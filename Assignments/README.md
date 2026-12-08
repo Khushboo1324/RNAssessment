@@ -38,3 +38,15 @@ Captured in Expo Web using the seeded Supabase catalogue.
 
 - [Home and live categories](screenshots/campusstore-home.jpg)
 - [Lecture Stationery product grid](screenshots/campusstore-products.jpg)
+
+### Backend milestone evidence
+
+| Assignment | Screenshots |
+| --- | --- |
+| 6. Schema | [Table columns](screenshots/06-tables.jpg) · [Constraints](screenshots/06-constraints.jpg) |
+| 7. Seed data | [Products per category](screenshots/07-catalogue-counts.jpg) · [Prices and pack sizes](screenshots/07-product-prices.jpg) |
+| 8. Access | [Read policies](screenshots/08-policies.jpg) · [Read and update privileges](screenshots/08-privileges.jpg) |
+| 9. Categories | [Live categories](screenshots/campusstore-home.jpg) · [Search preview](screenshots/09-search-preview.jpg) |
+| 10. Products | [Lecture Stationery](screenshots/campusstore-products.jpg) · [Library Study Gear](screenshots/10-second-category.jpg) |
+
+App screenshots show the final implementation running against the seeded Supabase project.
