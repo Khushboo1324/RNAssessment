@@ -27,3 +27,7 @@ The catalogue uses temporary HTTPS raster placeholders. If a device cannot reach
 - Press ADD on two products and check the alert names. Change a price in Supabase and reopen the category to verify the new price.
 - In Postman, set apikey to your publishable key. Test GET /rest/v1/category, GET /rest/v1/products, GET /rest/v1/products?category_id=eq.<id>, and GET /rest/v1/products?price=lt.100&order=price.asc. Use IDs obtained from the preceding GET requests.
 - On the development project, attempt PATCH /rest/v1/products?id=eq.<id> with Content-Type application/json and the existing price as the payload. Expect a permission denial. Re-read the product and verify its price is unchanged. Redact credentials from request and response evidence.
+
+## Local verification
+
+Each tag from assignment-1 to assignment-10 passed TypeScript compilation. The database scripts ran in a temporary PostgreSQL-compatible PGlite instance. The resulting catalogue had five categories and fifteen products, with three products in each category. Both anon and authenticated roles could read the catalogue. An anon price update and an authenticated delete were denied. This run used an isolated database and did not exercise Supabase Data API or Postman.
