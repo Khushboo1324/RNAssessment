@@ -27,3 +27,7 @@ Check query preview and clear, known and unknown routes, an empty local category
 ## Assignment 5
 
 Render local catalogue with two-column FlatList and empty states.
+
+## Assignment 6
+
+Define related PostgreSQL catalogue tables and enable RLS.
