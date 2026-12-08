@@ -54,3 +54,16 @@ App screenshots show the final implementation running against the seeded Supabas
 ### Assignment 5 local catalogue
 
 Captured from the tagged assignment-5 build. [Home](screenshots/05-local-home.jpg) · [Product grid](screenshots/05-local-products.jpg).
+
+## Demo videos
+
+These 33-second MP4s show captioned steps captured from the running app and live Supabase. The Assignment 5 video uses the tagged local build. Assignments 9 and 10 show the live version of the app on main.
+
+| Assignment | Demo |
+| --- | --- |
+| 5. Local catalogue | [Home, product grid, and invalid category](demos/assignment-05.mp4) |
+| 6. Schema | [Table columns, constraints, and RLS](demos/assignment-06.mp4) |
+| 7. Seed data | [Seed counts, filtering, and table join](demos/assignment-07.mp4) |
+| 8. Access | [Read policies and denied update privileges](demos/assignment-08.mp4) |
+| 9. Categories | [Live category load, search preview, and clear](demos/assignment-09.mp4) |
+| 10. Products | [Live product grids and invalid category](demos/assignment-10.mp4) |

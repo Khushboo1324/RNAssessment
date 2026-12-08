@@ -67,3 +67,7 @@ Captured in Expo Web after adding a ₹65 Grid Notebook and ₹45 Blue Gel Pens 
 
 - [Floating View Cart bar](screenshots/floating-cart.jpg)
 - [Populated cart](screenshots/populated-cart.jpg)
+
+## Cart demo video
+
+[Watch the 33-second demo](demos/quickmart-cart.mp4) for browsing, adding two products, and verifying the floating cart and cart screen totals.
