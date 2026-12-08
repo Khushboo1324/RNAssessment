@@ -11,26 +11,23 @@ import type { Product } from '@/types/product';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  return <CategoryCatalogue key={id} id={id} />;
+}
+
+function CategoryCatalogue({ id }: { id: string }) {
 
   const [category, setCategory] = useState<Category | undefined>();
   const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(Boolean(supabase));
+  const [error, setError] = useState(supabase ? '' : 'Supabase is not configured. Check your .env file.');
   useEffect(() => {
+    const client = supabase;
+    if (!client) return;
     let active = true;
-    setLoading(true);
-    setError('');
-    setCategory(undefined);
-    setCategoryProducts([]);
-    async function load() {
-      if (!supabase) {
-        setError('Supabase is not configured. Check your .env file.');
-        setLoading(false);
-        return;
-      }
+    const load = async () => {
       const [categoryResult, productResult] = await Promise.all([
-        supabase.from('category').select('id,name,image').eq('id', id).maybeSingle(),
-        supabase.from('products').select('id,name,image,category_id,quantity,price').eq('category_id', id),
+        client.from('category').select('id,name,image').eq('id', id).maybeSingle(),
+        client.from('products').select('id,name,image,category_id,quantity,price').eq('category_id', id),
       ]);
       if (!active) return;
       if (categoryResult.error) setError(`Category: ${categoryResult.error.message}`);
@@ -43,7 +40,7 @@ export default function CategoryScreen() {
         })));
       }
       setLoading(false);
-    }
+    };
     void load();
     return () => { active = false; };
   }, [id]);

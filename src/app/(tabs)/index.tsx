@@ -21,14 +21,10 @@ import type { Category } from '@/types/category';
 export default function HomeScreen() {
   const router = useRouter();
   const [categoryList, setCategoryList] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(Boolean(supabase));
+  const [error, setError] = useState(supabase ? '' : 'Supabase is not configured. Check your .env file.');
   useEffect(() => {
-    if (!supabase) {
-      setError('Supabase is not configured. Check your .env file.');
-      setLoading(false);
-      return;
-    }
+    if (!supabase) return;
     let active = true;
     supabase.from('category').select('id,name,image').then(({ data, error }) => {
       if (!active) return;
