@@ -31,3 +31,7 @@ Render local catalogue with two-column FlatList and empty states.
 ## Assignment 6
 
 Define related PostgreSQL catalogue tables and enable RLS.
+
+## Assignment 7
+
+Seed original campus products and add SQL query exercises.
