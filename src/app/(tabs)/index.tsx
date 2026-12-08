@@ -11,15 +11,11 @@ export default function HomeScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(supabase));
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!supabase) {
-      setError('Set the Supabase URL and publishable key in .env to load categories.');
-      setLoading(false);
-      return;
-    }
+    if (!supabase) return;
 
     let active = true;
     void supabase.from('category').select('id,name,image').order('name').then((result) => {
