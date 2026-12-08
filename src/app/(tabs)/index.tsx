@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
 import { categories, type Category } from '@/data/categories';
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
 
   return (
@@ -39,10 +41,10 @@ export default function HomeScreen() {
         <View style={styles.grid}>
           {categories.map((category) => (
             <View key={category.id} style={styles.cell}>
-              <CategoryCard category={category} onPress={() => {
-                if (Platform.OS === 'web') window.alert(category.name);
-                else Alert.alert(category.name);
-              }} />
+              <CategoryCard category={category} onPress={() => router.push({
+                pathname: '/category/[id]',
+                params: { id: category.id },
+              })} />
             </View>
           ))}
         </View>

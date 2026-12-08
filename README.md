@@ -9,3 +9,7 @@ Build safe-area CampusStore home and search field.
 ## Assignment 2
 
 Add controlled search and original category cards.
+
+## Assignment 3
+
+Add Home and Explore tabs and dynamic category routes.
