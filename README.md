@@ -39,3 +39,7 @@ Seed original campus products and add SQL query exercises.
 ## Assignment 8
 
 Grant read-only catalogue access and add policy checks.
+
+## Assignment 9
+
+Fetch live category IDs and retain name-matched local products temporarily.

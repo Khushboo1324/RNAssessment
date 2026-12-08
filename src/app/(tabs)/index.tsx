@@ -1,14 +1,36 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '@/components/CategoryCard';
-import { categories, type Category } from '@/data/categories';
+import type { Category } from '@/types/category';
+import { supabase } from '../../../utils/supabase';
 
 export default function HomeScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!supabase) {
+      setError('Set the Supabase URL and publishable key in .env to load categories.');
+      setLoading(false);
+      return;
+    }
+
+    let active = true;
+    void supabase.from('category').select('id,name,image').order('name').then((result) => {
+      if (!active) return;
+      if (result.error) setError('Could not load categories. ' + result.error.message);
+      else setCategories((result.data ?? []).map((category) => ({ ...category, id: String(category.id) })));
+      setLoading(false);
+    });
+
+    return () => { active = false; };
+  }, []);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -38,6 +60,9 @@ export default function HomeScreen() {
         {searchQuery.trim().length > 0 && <Text style={styles.body}>Searching for: {searchQuery.trim()}</Text>}
         <Text style={styles.title}>Shop by Category</Text>
         <Text style={styles.body}>Find everyday supplies for classes and hostel life.</Text>
+        {loading && <Text style={styles.body}>Loading categories…</Text>}
+        {!!error && <Text style={styles.error}>{error}</Text>}
+        {!loading && !error && categories.length === 0 && <Text style={styles.body}>No categories available.</Text>}
         <View style={styles.grid}>
           {categories.map((category) => (
             <View key={category.id} style={styles.cell}>

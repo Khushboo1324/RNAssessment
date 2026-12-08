@@ -3,6 +3,9 @@ import { Alert, FlatList, Platform, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
+import { useEffect, useState } from 'react';
+import { supabase } from '../../../utils/supabase';
+import type { Category } from '@/types/category';
 import { categories } from '@/data/categories';
 import { products, type Product } from '@/data/products';
 
@@ -15,8 +18,30 @@ function showAddPlaceholder(product: Product) {
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const category = categories.find((item) => item.id === id);
-  const categoryProducts = products.filter((product) => product.categoryId === id);
+  const [category, setCategory] = useState<Category>();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    let active = true;
+    setCategory(undefined);
+    setError('');
+    setLoading(true);
+    if (!supabase) {
+      setError('Supabase is not configured.');
+      setLoading(false);
+      return;
+    }
+    void supabase.from('category').select('id,name,image').eq('id', id).maybeSingle().then((result) => {
+      if (!active) return;
+      if (result.error) setError(result.error.message);
+      else if (result.data) setCategory({ ...result.data, id: String(result.data.id) });
+      setLoading(false);
+    });
+    return () => { active = false; };
+  }, [id]);
+
+  const localId = categories.find((item) => item.name === category?.name)?.id;
+  const categoryProducts = products.filter((product) => product.categoryId === localId);
 
   // Pad only the UI list, never the actual products from Supabase.
   const gridItems: { key: string; product: Product | null }[] =
@@ -31,7 +56,7 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       <View style={styles.catalogue}>
-        {category ? (
+        {loading ? <Text style={styles.emptyText}>Loading category...</Text> : error ? <Text style={styles.emptyText}>{error}</Text> : category ? (
           <FlatList
             data={gridItems}
             keyExtractor={(item) => item.key}
