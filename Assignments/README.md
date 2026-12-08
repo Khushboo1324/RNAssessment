@@ -50,3 +50,7 @@ Captured in Expo Web using the seeded Supabase catalogue.
 | 10. Products | [Lecture Stationery](screenshots/campusstore-products.jpg) · [Library Study Gear](screenshots/10-second-category.jpg) |
 
 App screenshots show the final implementation running against the seeded Supabase project.
+
+### Assignment 5 local catalogue
+
+Captured from the tagged assignment-5 build. [Home](screenshots/05-local-home.jpg) · [Product grid](screenshots/05-local-products.jpg).
