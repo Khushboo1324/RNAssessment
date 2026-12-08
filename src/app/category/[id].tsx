@@ -1,9 +1,9 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Alert, Platform, ScrollView, StyleSheet, Text } from 'react-native';
+import { Alert, FlatList, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { categories } from '@/data/categories';
 
 import ProductCard from '@/components/ProductCard';
+import { categories } from '@/data/categories';
 import { products, type Product } from '@/data/products';
 
 function showAddPlaceholder(product: Product) {
@@ -14,25 +14,108 @@ function showAddPlaceholder(product: Product) {
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter((product) => product.categoryId === id);
+
+  // Pad only the UI list, never the actual products from Supabase.
+  const gridItems: { key: string; product: Product | null }[] =
+    categoryProducts.map(product => ({ key: `product-${product.id}`, product }));
+
+  if (gridItems.length % 2 !== 0) {
+    gridItems.push({ key: 'empty-column', product: null });
+  }
 
   return (
-    <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.screen}>
+    <SafeAreaView style={styles.container} edges={['bottom', 'left', 'right']}>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
-      <Text style={styles.title}>{category?.name ?? 'Category not found'}</Text>
-      {category && (
-        <ScrollView contentContainerStyle={styles.products}>
-          {products.filter((product) => product.categoryId === id).map((product) => (
-            <ProductCard key={product.id} product={product} onAdd={showAddPlaceholder} />
-          ))}
-        </ScrollView>
-      )}
+
+      <View style={styles.catalogue}>
+        {category ? (
+          <FlatList
+            data={gridItems}
+            keyExtractor={(item) => item.key}
+            numColumns={2}
+            columnWrapperStyle={styles.row}
+            contentContainerStyle={styles.listContent}
+            ListHeaderComponent={
+              <View style={styles.header}>
+                <Text style={styles.heading}>{category.name}</Text>
+                <Text style={styles.description}>
+                  {categoryProducts.length} products available
+                </Text>
+              </View>
+            }
+            renderItem={({ item }) => (
+              <View style={styles.productWrapper}>
+                {item.product && (
+                  <ProductCard product={item.product} onAdd={showAddPlaceholder} />
+                )}
+              </View>
+            )}
+            ListEmptyComponent={
+              <Text style={styles.emptyText}>
+                No products available in this category yet.
+              </Text>
+            }
+          />
+        ) : (
+          <View style={styles.notFound}>
+            <Text style={styles.heading}>Category not found</Text>
+            <Text style={styles.description}>
+              No category exists with ID: {id ?? 'unknown'}
+            </Text>
+          </View>
+        )}
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, padding: 18, gap: 12, backgroundColor: '#F7F6FF' },
-  products: { gap: 12 },
-  title: { fontSize: 22, fontWeight: '700', color: '#231850' },
+  container: {
+    flex: 1,
+    backgroundColor: '#F7F6FF',
+  },
+  catalogue: {
+    flex: 1,
+  },
+  listContent: {
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 24,
+  },
+  header: {
+    marginBottom: 20,
+  },
+  heading: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#231850',
+  },
+  description: {
+    marginTop: 6,
+    fontSize: 14,
+    color: '#6B7280',
+  },
+  row: {
+    gap: 12,
+    marginBottom: 12,
+  },
+  productWrapper: {
+    flex: 1,
+    minWidth: 0,
+  },
+  emptyText: {
+    color: '#6B7280',
+    textAlign: 'center',
+    marginTop: 40,
+    fontSize: 15,
+  },
+  notFound: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+  },
 });
