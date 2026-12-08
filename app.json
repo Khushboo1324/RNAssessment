@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "CampusStore",
+    "slug": "campusstore-mobile",
+    "scheme": "campusstore",
+    "plugins": ["expo-router"]
+  }
+}
