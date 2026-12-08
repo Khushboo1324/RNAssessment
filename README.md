@@ -35,3 +35,7 @@ Define related PostgreSQL catalogue tables and enable RLS.
 ## Assignment 7
 
 Seed original campus products and add SQL query exercises.
+
+## Assignment 8
+
+Grant read-only catalogue access and add policy checks.
