@@ -10,6 +10,10 @@ import type { Product } from '@/types/product';
 
 type CartContextType = {
   cartItems: CartItem[];
+  totalItems: number;
+  totalAmount: number;
+  removeFromCart: (productId: string) => void;
+  clearCart: () => void;
   addToCart: (product: Product) => void;
   decrementQuantity: (productId: string) => void;
   getProductCount: (productId: string) => number;
@@ -51,7 +55,7 @@ export function CartProvider({
     });
   };
 
-  // NEW: Decrease quantity or remove product
+  // Decrease quantity or remove product
   const decrementQuantity = (productId: string) => {
     setCartItems((prev) =>
       prev
@@ -64,7 +68,7 @@ export function CartProvider({
     );
   };
 
-  // NEW: Get current product count
+  // Get current product count
   const getProductCount = (productId: string) => {
     const item = cartItems.find(
       (item) => item.product.id === productId
@@ -73,10 +77,23 @@ export function CartProvider({
     return item?.count ?? 0;
   };
 
+  const totalItems = cartItems.reduce((sum, item) => sum + item.count, 0);
+  const totalAmount = cartItems.reduce((sum, item) => sum + item.product.price * item.count, 0);
+
+  const removeFromCart = (productId: string) => {
+    setCartItems((previous) => previous.filter((item) => item.product.id !== productId));
+  };
+
+  const clearCart = () => setCartItems([]);
+
   return (
     <CartContext.Provider
       value={{
         cartItems,
+        totalItems,
+        totalAmount,
+        removeFromCart,
+        clearCart,
         addToCart,
         decrementQuantity,
         getProductCount,
