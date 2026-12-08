@@ -1,13 +1,12 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '../../../utils/supabase';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { Alert, FlatList, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '@/components/ProductCard';
-import { useEffect, useState } from 'react';
-import { supabase } from '../../../utils/supabase';
 import type { Category } from '@/types/category';
-import { categories } from '@/data/categories';
-import { products, type Product } from '@/data/products';
+import type { Product } from '@/types/product';
 
 function showAddPlaceholder(product: Product) {
   const message = 'Cart is coming soon.';
@@ -18,30 +17,41 @@ function showAddPlaceholder(product: Product) {
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const [category, setCategory] = useState<Category>();
+  const [category, setCategory] = useState<Category | undefined>();
+  const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
     let active = true;
-    setCategory(undefined);
-    setError('');
     setLoading(true);
-    if (!supabase) {
-      setError('Supabase is not configured.');
-      setLoading(false);
-      return;
-    }
-    void supabase.from('category').select('id,name,image').eq('id', id).maybeSingle().then((result) => {
+    setError('');
+    setCategory(undefined);
+    setCategoryProducts([]);
+    async function load() {
+      if (!supabase) {
+        setError('Supabase is not configured. Check your .env file.');
+        setLoading(false);
+        return;
+      }
+      const [categoryResult, productResult] = await Promise.all([
+        supabase.from('category').select('id,name,image').eq('id', id).maybeSingle(),
+        supabase.from('products').select('id,name,image,category_id,quantity,price').eq('category_id', id),
+      ]);
       if (!active) return;
-      if (result.error) setError(result.error.message);
-      else if (result.data) setCategory({ ...result.data, id: String(result.data.id) });
+      if (categoryResult.error) setError(`Category: ${categoryResult.error.message}`);
+      else if (productResult.error) setError(`Products: ${productResult.error.message}`);
+      else {
+        const row = categoryResult.data;
+        setCategory(row ? { ...row, id: String(row.id) } : undefined);
+        setCategoryProducts((productResult.data ?? []).map(item => ({
+          ...item, id: String(item.id), category_id: String(item.category_id), price: Number(item.price),
+        })));
+      }
       setLoading(false);
-    });
+    }
+    void load();
     return () => { active = false; };
   }, [id]);
-
-  const localId = categories.find((item) => item.name === category?.name)?.id;
-  const categoryProducts = products.filter((product) => product.categoryId === localId);
 
   // Pad only the UI list, never the actual products from Supabase.
   const gridItems: { key: string; product: Product | null }[] =
@@ -56,7 +66,7 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
 
       <View style={styles.catalogue}>
-        {loading ? <Text style={styles.emptyText}>Loading category...</Text> : error ? <Text style={styles.emptyText}>{error}</Text> : category ? (
+        {loading ? <Text style={styles.emptyText}>Loading products...</Text> : error ? <Text style={styles.emptyText}>{error}</Text> : category ? (
           <FlatList
             data={gridItems}
             keyExtractor={(item) => item.key}

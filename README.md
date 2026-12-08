@@ -1,45 +1,29 @@
 # CampusStore
 
-Run with npm ci and npm start.
+CampusStore is a campus catalogue for stationery, snacks, study gear and hostel supplies. Search shows a preview of the typed query. Categories open a live two-column product list, and ADD displays the product name in a placeholder alert.
 
-## Assignment 1
+## Run the live catalogue
 
-Build safe-area CampusStore home and search field.
+1. Create a Supabase development project. Enable the Data API and expose the public schema for the catalogue.
+2. Run the SQL files under database in numeric order. The last script checks the catalogue grants and policies. To demonstrate a manual insert, insert Lecture Stationery with the name and image from the seed file in Table Editor before running the batch seed. The seed skips categories that already exist.
+3. Copy .env.example to .env and use the project URL and publishable key. Install dependencies with npm ci and run npm start.
 
-## Assignment 2
+Table exposure makes the endpoint reachable, grants determine which operations the caller may attempt, and RLS restricts which rows an allowed operation sees. The anon and authenticated roles get SELECT on the catalogue tables. A database password and service-role key grant broader access and belong outside the Expo client.
 
-Add controlled search and original category cards.
+## Navigation and structure
 
-## Assignment 3
+- src/app holds the Home and Explore tabs and the dynamic category route.
+- src/components holds typed reusable cards. The product card delegates ADD through its callback.
+- src/types holds catalogue models. App IDs are strings for navigation, and prices are numbers.
+- utils/supabase.ts configures the client.
+- database holds the schema, seed, queries, read policies and verification SQL. A category can have many products. The foreign key prevents deletion while it has products.
 
-Add Home and Explore tabs and dynamic category routes.
+The catalogue uses temporary HTTPS raster placeholders. If a device cannot reach the image host, names, pack sizes and prices still render.
 
-## Assignment 4
+## Verification cases
 
-Add typed local campus products and placeholder ADD action.
-
-Home → category route → product list → Back. Explore is a peer tab.
-
-src/app contains routes, src/components contains cards, and src/data contains typed Category and Product arrays. Product.categoryId links products to categories.
-
-Check query preview and clear, known and unknown routes, an empty local category, and product-specific ADD alerts.
-
-## Assignment 5
-
-Render local catalogue with two-column FlatList and empty states.
-
-## Assignment 6
-
-Define related PostgreSQL catalogue tables and enable RLS.
-
-## Assignment 7
-
-Seed original campus products and add SQL query exercises.
-
-## Assignment 8
-
-Grant read-only catalogue access and add policy checks.
-
-## Assignment 9
-
-Fetch live category IDs and retain name-matched local products temporarily.
+- Clear a typed query, open a category and use Back to return to Home. Confirm Explore is still reachable.
+- Open /category/999 and verify the distinct not-found state. Insert a category with no products to check the empty state. Open a seeded three-product category and check the last card keeps its column width.
+- Press ADD on two products and check the alert names. Change a price in Supabase and reopen the category to verify the new price.
+- In Postman, set apikey to your publishable key. Test GET /rest/v1/category, GET /rest/v1/products, GET /rest/v1/products?category_id=eq.<id>, and GET /rest/v1/products?price=lt.100&order=price.asc. Use IDs obtained from the preceding GET requests.
+- On the development project, attempt PATCH /rest/v1/products?id=eq.<id> with Content-Type application/json and the existing price as the payload. Expect a permission denial. Re-read the product and verify its price is unchanged. Redact credentials from request and response evidence.
